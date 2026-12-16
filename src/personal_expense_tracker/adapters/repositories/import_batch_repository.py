@@ -30,6 +30,19 @@ class ImportBatchRepository:
 
         return import_batch_to_domain(record)
 
+
+    def list_by_wallet(self, wallet_id: UUID) -> list[ImportBatch]:
+        """Повертає всі пакети імпорту гаманця."""
+        statement = (
+            select(ImportBatchRecord)
+            .where(ImportBatchRecord.wallet_id == wallet_id)
+            .order_by(ImportBatchRecord.created_at.desc())
+        )
+        records = self.session.scalars(statement).all()
+
+        return [import_batch_to_domain(record) for record in records]
+
+
     def get_by_file_hash(
         self,
         wallet_id: UUID,

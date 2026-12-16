@@ -8,10 +8,19 @@ from fastapi.responses import JSONResponse
 from starlette.responses import Response
 
 from personal_expense_tracker.api.routes.auth import router as auth_router
+from personal_expense_tracker.api.routes.budgets import (
+    router as budgets_router,
+)
 from personal_expense_tracker.api.routes.categories import (
     router as categories_router,
 )
 from personal_expense_tracker.api.routes.health import router as health_router
+from personal_expense_tracker.api.routes.imports import (
+    router as imports_router,
+)
+from personal_expense_tracker.api.routes.transactions import (
+    router as transactions_router,
+)
 from personal_expense_tracker.api.routes.wallets import router as wallets_router
 from personal_expense_tracker.config import get_settings
 from personal_expense_tracker.domain.exceptions import (
@@ -164,6 +173,9 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(wallets_router)
     app.include_router(categories_router)
+    app.include_router(transactions_router)
+    app.include_router(budgets_router)
+    app.include_router(imports_router)
 
     return app
 
