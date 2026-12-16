@@ -121,6 +121,7 @@ class Transaction:
     amount: Decimal
     type: TransactionType
     transaction_date: date
+    currency: str = "UAH"
     description: str = ""
     external_id: str | None = None
     deduplication_key: str | None = None
@@ -139,6 +140,13 @@ class Transaction:
 
         if self.deduplication_key is not None:
             self.deduplication_key = self.deduplication_key.strip()
+
+        self.currency = self.currency.strip().upper()
+
+        if len(self.currency) != 3 or not self.currency.isalpha():
+            raise DomainValidationError(
+                "Валюта транзакції має бути трилітерним кодом."
+            )
 
 
 @dataclass

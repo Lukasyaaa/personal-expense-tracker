@@ -1,13 +1,21 @@
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 
 from personal_expense_tracker.adapters.database.models import (
+    BudgetRecord,
     CategoryRecord,
+    TransactionRecord,
     UserRecord,
     WalletRecord,
 )
 from personal_expense_tracker.domain.enums import TransactionType
-from personal_expense_tracker.domain.models import Category, User, Wallet
+from personal_expense_tracker.domain.models import (
+    Budget,
+    Category,
+    Transaction,
+    User,
+    Wallet,
+)
 
 
 def _normalize_datetime(value: datetime) -> datetime:
@@ -77,4 +85,73 @@ def category_to_record(category: Category) -> CategoryRecord:
         wallet_id=category.wallet_id,
         name=category.name,
         transaction_type=category.type.value,
+    )
+
+def transaction_to_domain(record: TransactionRecord) -> Transaction:
+    """Перетворює ORM-запис транзакції на доменну сутність."""
+    occurred_at = _normalize_datetime(record.occurred_at)
+
+    return Transaction(
+        id=record.id,
+        wallet_id=record.wallet_id,
+        category_id=record.category_id,
+        amount=record.amount,
+        type=TransactionType(record.transaction_type),
+        transaction_date=occurred_at.date(),
+        currency=record.currency,
+        description=record.description,
+        external_id=record.external_id,
+        deduplication_key=record.deduplication_key,
+        import_batch_id=record.import_batch_id,
+        created_at=_normalize_datetime(record.created_at),
+    )
+
+
+def transaction_to_record(transaction: Transaction) -> TransactionRecord:
+    """Перетворює доменну транзакцію на ORM-запис."""
+    occurred_at = datetime.combine(
+        transaction.transaction_date,
+        time.min,
+        tzinfo=UTC,
+    )
+
+    return TransactionRecord(
+        id=transaction.id,
+        wallet_id=transaction.wallet_id,
+        category_id=transaction.category_id,
+        transaction_type=transaction.type.value,
+        amount=transaction.amount,
+        currency=transaction.currency,
+        description=transaction.description,
+        occurred_at=occurred_at,
+        external_id=transaction.external_id,
+        deduplication_key=transaction.deduplication_key,
+        import_batch_id=transaction.import_batch_id,
+        created_at=transaction.created_at,
+    )
+
+
+def budget_to_domain(record: BudgetRecord) -> Budget:
+    """Перетворює ORM-запис бюджету на доменну сутність."""
+    return Budget(
+        id=record.id,
+        wallet_id=record.wallet_id,
+        category_id=record.category_id,
+        limit_amount=record.limit_amount,
+        period_start=record.period_start,
+        period_end=record.period_end,
+        created_at=_normalize_datetime(record.created_at),
+    )
+
+
+def budget_to_record(budget: Budget) -> BudgetRecord:
+    """Перетворює доменний бюджет на ORM-запис."""
+    return BudgetRecord(
+        id=budget.id,
+        wallet_id=budget.wallet_id,
+        category_id=budget.category_id,
+        limit_amount=budget.limit_amount,
+        period_start=budget.period_start,
+        period_end=budget.period_end,
+        created_at=budget.created_at,
     )

@@ -389,6 +389,12 @@ class BudgetRecord(Base):
         nullable=False,
     )
 
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
     wallet: Mapped["WalletRecord"] = relationship(
         back_populates="budgets",
     )

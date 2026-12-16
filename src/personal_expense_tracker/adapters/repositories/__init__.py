@@ -1,6 +1,12 @@
 
+from personal_expense_tracker.adapters.repositories.budget_repository import (
+    BudgetRepository,
+)
 from personal_expense_tracker.adapters.repositories.category_repository import (
     CategoryRepository,
+)
+from personal_expense_tracker.adapters.repositories.transaction_repository import (
+    TransactionRepository,
 )
 from personal_expense_tracker.adapters.repositories.user_repository import (
     UserRepository,
@@ -17,4 +23,6 @@ __all__ = [
     "UserRepository",
     "WalletRepository",
     "WalletMemberRepository",
+    "BudgetRepository",
+    "TransactionRepository",
 ]
