@@ -1,0 +1,41 @@
+
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  quality:
+    name: Code quality and tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Отримання коду
+        uses: actions/checkout@v4
+
+      - name: Налаштування Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Встановлення залежностей
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Перевірка залежностей
+        run: pip check
+
+      - name: Перевірка стилю коду
+        run: ruff check .
+
+      - name: Статична перевірка типів
+        run: mypy
+
+      - name: Запуск тестів і перевірка покриття
+        run: |
+          pytest --cov=personal_expense_tracker --cov-report=term-missing

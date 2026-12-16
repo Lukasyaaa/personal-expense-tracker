@@ -21,6 +21,9 @@ dependencies = [
     "PyJWT>=2.9.0",
 ]
 
+[project.scripts]
+personal-expense-tracker = "personal_expense_tracker.cli.main:main"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3.0",
