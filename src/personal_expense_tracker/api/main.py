@@ -1,6 +1,11 @@
+import logging
+from collections.abc import Awaitable, Callable
+from time import perf_counter
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.responses import Response
 
 from personal_expense_tracker.api.routes.auth import router as auth_router
 from personal_expense_tracker.api.routes.categories import (
@@ -17,11 +22,18 @@ from personal_expense_tracker.domain.exceptions import (
     DuplicateUserError,
     EntityNotFoundError,
 )
+from personal_expense_tracker.logging_config import (
+    configure_logging,
+    request_id_context,
+)
 
+logger = logging.getLogger(__name__)
 
 def create_app() -> FastAPI:
     """Створює та налаштовує FastAPI-застосунок."""
     settings = get_settings()
+
+    configure_logging()
 
     app = FastAPI(
         title=settings.app_name,
@@ -32,6 +44,54 @@ def create_app() -> FastAPI:
             "транзакціями, бюджетами та імпортом банківських виписок."
         ),
     )
+
+    @app.middleware("http")
+    async def request_context_middleware(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        incoming_request_id = request.headers.get("X-Request-ID")
+
+        if incoming_request_id is not None:
+            try:
+                request_id = str(UUID(incoming_request_id))
+            except (ValueError, TypeError, AttributeError):
+                request_id = str(uuid4())
+        else:
+            request_id = str(uuid4())
+
+        token = request_id_context.set(request_id)
+        start_time = perf_counter()
+
+        try:
+            response = await call_next(request)
+            response.headers["X-Request-ID"] = request_id
+
+            logger.info(
+                "HTTP request completed",
+                extra={
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status_code": response.status_code,
+                    "duration_ms": round(
+                        (perf_counter() - start_time) * 1000,
+                        2,
+                    ),
+                },
+            )
+
+            return response
+        except Exception:
+            logger.exception(
+                "HTTP request failed",
+                extra={
+                    "method": request.method,
+                    "path": request.url.path,
+                },
+            )
+            raise
+        finally:
+            request_id_context.reset(token)
 
     @app.exception_handler(AuthenticationError)
     async def handle_authentication_error(
