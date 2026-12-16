@@ -4,14 +4,20 @@ from datetime import UTC, datetime, time
 from personal_expense_tracker.adapters.database.models import (
     BudgetRecord,
     CategoryRecord,
+    ImportBatchRecord,
     TransactionRecord,
     UserRecord,
     WalletRecord,
 )
-from personal_expense_tracker.domain.enums import TransactionType
+from personal_expense_tracker.domain.enums import (
+    ImportFileFormat,
+    ImportStatus,
+    TransactionType,
+)
 from personal_expense_tracker.domain.models import (
     Budget,
     Category,
+    ImportBatch,
     Transaction,
     User,
     Wallet,
@@ -154,4 +160,39 @@ def budget_to_record(budget: Budget) -> BudgetRecord:
         period_start=budget.period_start,
         period_end=budget.period_end,
         created_at=budget.created_at,
+    )
+
+def import_batch_to_domain(record: ImportBatchRecord) -> ImportBatch:
+    """Перетворює ORM-запис імпорту на доменну сутність."""
+    return ImportBatch(
+        id=record.id,
+        wallet_id=record.wallet_id,
+        uploaded_by_user_id=record.uploaded_by_user_id,
+        file_name=record.file_name,
+        file_format=ImportFileFormat(record.file_format),
+        file_hash=record.file_hash,
+        status=ImportStatus(record.status),
+        total_records=record.total_records,
+        imported_records=record.imported_records,
+        skipped_records=record.skipped_records,
+        failed_records=record.failed_records,
+        created_at=_normalize_datetime(record.created_at),
+    )
+
+
+def import_batch_to_record(batch: ImportBatch) -> ImportBatchRecord:
+    """Перетворює доменну сутність імпорту на ORM-запис."""
+    return ImportBatchRecord(
+        id=batch.id,
+        wallet_id=batch.wallet_id,
+        uploaded_by_user_id=batch.uploaded_by_user_id,
+        file_name=batch.file_name,
+        file_format=batch.file_format.value,
+        status=batch.status.value,
+        file_hash=batch.file_hash,
+        total_records=batch.total_records,
+        imported_records=batch.imported_records,
+        skipped_records=batch.skipped_records,
+        failed_records=batch.failed_records,
+        created_at=batch.created_at,
     )

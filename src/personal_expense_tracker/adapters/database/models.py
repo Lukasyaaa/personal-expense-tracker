@@ -461,20 +461,30 @@ class ImportBatchRecord(Base):
             name="nonnegative_total_records",
         ),
         CheckConstraint(
-            "processed_records >= 0",
-            name="nonnegative_processed_records",
+            "imported_records >= 0",
+            name="nonnegative_imported_records",
         ),
         CheckConstraint(
-            "rejected_records >= 0",
-            name="nonnegative_rejected_records",
+            "skipped_records >= 0",
+            name="nonnegative_skipped_records",
         ),
         CheckConstraint(
-            "processed_records + rejected_records <= total_records",
+            "failed_records >= 0",
+            name="nonnegative_failed_records",
+        ),
+        CheckConstraint(
+            "imported_records + skipped_records + failed_records "
+            "<= total_records",
             name="valid_import_record_counters",
         ),
         CheckConstraint(
             "length(file_hash) = 64",
             name="valid_import_file_hash_length",
+        ),
+        UniqueConstraint(
+            "wallet_id",
+            "file_hash",
+            name="uq_import_batches_wallet_file_hash",
         ),
     )
 
@@ -486,6 +496,11 @@ class ImportBatchRecord(Base):
     wallet_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("wallets.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    uploaded_by_user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
     )
     file_name: Mapped[str] = mapped_column(
@@ -509,11 +524,15 @@ class ImportBatchRecord(Base):
         nullable=False,
         default=0,
     )
-    processed_records: Mapped[int] = mapped_column(
+    imported_records: Mapped[int] = mapped_column(
         nullable=False,
         default=0,
     )
-    rejected_records: Mapped[int] = mapped_column(
+    skipped_records: Mapped[int] = mapped_column(
+        nullable=False,
+        default=0,
+    )
+    failed_records: Mapped[int] = mapped_column(
         nullable=False,
         default=0,
     )

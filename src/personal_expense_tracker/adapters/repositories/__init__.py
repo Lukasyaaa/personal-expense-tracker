@@ -18,6 +18,8 @@ from personal_expense_tracker.adapters.repositories.wallet_repository import (
     WalletRepository,
 )
 
+from .import_batch_repository import ImportBatchRepository
+
 __all__ = [
     "CategoryRepository",
     "UserRepository",
@@ -25,4 +27,5 @@ __all__ = [
     "WalletMemberRepository",
     "BudgetRepository",
     "TransactionRepository",
+    "ImportBatchRepository"
 ]

@@ -18,6 +18,8 @@ from personal_expense_tracker.application.use_cases.register_user import (
     RegisterUserUseCase,
 )
 
+from .import_bank_statement import ImportBankStatementUseCase
+
 __all__ = [
     "BudgetSummary",
     "CreateBudgetUseCase",
@@ -26,4 +28,5 @@ __all__ = [
     "CreateWalletUseCase",
     "GetBudgetSummaryUseCase",
     "RegisterUserUseCase",
+    "ImportBankStatementUseCase",
 ]

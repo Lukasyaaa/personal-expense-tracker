@@ -24,3 +24,6 @@ class DuplicateTransactionError(BusinessRuleViolationError):
 
 class DuplicateUserError(BusinessRuleViolationError):
     """Користувач із такою електронною адресою вже існує."""
+
+class DuplicateImportError(BusinessRuleViolationError):
+    """Спроба повторно імпортувати ту саму банківську виписку."""
