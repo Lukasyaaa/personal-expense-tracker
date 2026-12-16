@@ -45,6 +45,7 @@ src = ["src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+per-file-ignores = { "migrations/versions/*.py" = ["E501"] }
 
 [tool.mypy]
 python_version = "3.12"
