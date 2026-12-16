@@ -14,6 +14,7 @@ from sqlalchemy import (
     Table,
     UniqueConstraint,
     Uuid,
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -59,8 +60,8 @@ class UserRecord(Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(UTC),
         nullable=False,
+        server_default=func.now(),
     )
 
     owned_wallets: Mapped[list["WalletRecord"]] = relationship(
@@ -221,6 +222,11 @@ class CategoryRecord(Base):
     )
     budgets: Mapped[list["BudgetRecord"]] = relationship(
         back_populates="category",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
     )
 
 
