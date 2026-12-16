@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 
 from personal_expense_tracker.api.routes.auth import router as auth_router
 from personal_expense_tracker.api.routes.health import router as health_router
+from personal_expense_tracker.api.routes.wallets import router as wallets_router
 from personal_expense_tracker.config import get_settings
 from personal_expense_tracker.domain.exceptions import (
     AuthenticationError,
@@ -62,6 +63,8 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(auth_router)
+    app.include_router(wallets_router)
+    
 
     return app
 
