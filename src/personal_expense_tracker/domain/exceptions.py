@@ -27,3 +27,6 @@ class DuplicateUserError(BusinessRuleViolationError):
 
 class DuplicateImportError(BusinessRuleViolationError):
     """Спроба повторно імпортувати ту саму банківську виписку."""
+
+class AuthenticationError(DomainError):
+    """Помилка автентифікації користувача."""

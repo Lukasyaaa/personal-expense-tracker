@@ -1,19 +1,15 @@
 
 from fastapi.testclient import TestClient
 
-from personal_expense_tracker.api.main import app
 
-client = TestClient(app)
-
-
-def test_health_check_returns_ok() -> None:
+def test_health_check_returns_ok(client: TestClient) -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def test_openapi_schema_is_available() -> None:
+def test_openapi_schema_is_available(client: TestClient) -> None:
     response = client.get("/openapi.json")
 
     assert response.status_code == 200
@@ -22,3 +18,4 @@ def test_openapi_schema_is_available() -> None:
 
     assert schema["info"]["title"] == "Трекер особистих витрат"
     assert "/health" in schema["paths"]
+    assert "/api/v1/auth/register" in schema["paths"]

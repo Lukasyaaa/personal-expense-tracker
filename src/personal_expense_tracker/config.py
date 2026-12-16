@@ -26,6 +26,15 @@ class Settings(BaseSettings):
         repr=False,
     )
 
+    jwt_secret_key: str = Field(
+        default="development-only-change-this-secret-key",
+        repr=False,
+    )
+    jwt_access_token_expire_minutes: int = Field(
+        default=30,
+        gt=0,
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:
