@@ -21,3 +21,6 @@ class AccessDeniedError(DomainError):
 
 class DuplicateTransactionError(BusinessRuleViolationError):
     """Фінансова операція вже існує."""
+
+class DuplicateUserError(BusinessRuleViolationError):
+    """Користувач із такою електронною адресою вже існує."""
