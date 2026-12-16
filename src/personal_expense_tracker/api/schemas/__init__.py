@@ -3,6 +3,10 @@ from personal_expense_tracker.api.schemas.auth import (
     UserRegisterRequest,
     UserResponse,
 )
+from personal_expense_tracker.api.schemas.categories import (
+    CategoryCreateRequest,
+    CategoryResponse,
+)
 from personal_expense_tracker.api.schemas.wallets import (
     WalletCreateRequest,
     WalletResponse,
@@ -14,4 +18,6 @@ __all__ = [
     "UserResponse",
     "WalletCreateRequest",
     "WalletResponse",
+    "CategoryCreateRequest",
+    "CategoryResponse",
 ]
